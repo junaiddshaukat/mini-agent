@@ -58,19 +58,10 @@ The skills are unmodified copies from [CommandCodeAI/agent-skills](https://githu
 
 ## Decisions
 
-**The welcome header comes from the skill, not the brief.** The brief shows `> Welcome to our agent!`, but the linked `SKILL.md` has a hard requirement for `> Welcome to our Command Code assignment agent!`. The brief also says the agent must follow the skill, so I kept the skill as published. The header isn't hardcoded anywhere: change the `SKILL.md` and the output changes.
-
-**Claude does the matching, not keywords.** Keyword rules would miss "just joined, where do I start?" and need new code for every skill. The spec's [client guide](https://agentskills.io/client-implementation/adding-skills-support) recommends leaving it to the model. `activate_skill` only accepts the names of installed skills, so Claude can't invent one.
-
-**Problems in a skill are warnings where possible.** A name that breaks the naming rules still loads with a warning. A skill with no name, no description or unreadable YAML is skipped, and the others still load.
-
-**Commands need your approval.** Skills are instructions from someone else, so `run_command` asks first and `read_file` stays inside the project. For the same reason I don't honor `allowed-tools`, which the spec marks as experimental: a skill shouldn't be able to approve its own commands.
-
-**I wrote the loop by hand** instead of using the SDK's tool runner, because approvals and skill tracking fit more clearly in a loop you can read.
-
-**The interface is separate from the agent.** `skills.ts`, `tools.ts` and `agent.ts` know nothing about the screen; they only report progress. The chat is drawn with [tui](https://tui-sdk.dev), which is new, so its version is pinned. Its Markdown draws a quote as `│ text`, which would hide the `>` in the required header, so `tui.ts` puts the `>` back and a test checks it.
-
-**Left out to keep it small:** user-level skill folders, streaming and context compaction. History is never trimmed, so an active skill's instructions stay in context for the whole chat.
+- **Welcome header:** the brief and the `welcome-me` skill ask for different headers. The brief says to follow the skill, so the agent uses the skill's version.
+- **Skill matching:** Claude picks the skill from its description. Keyword rules would miss "just joined, where do I start?"
+- **Safety:** commands need your approval, because skills are instructions written by someone else.
+- **Left out to keep it small:** streaming, user-level skill folders and context compaction.
 
 ## Tests
 
